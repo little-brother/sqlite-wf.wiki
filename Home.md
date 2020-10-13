@@ -28,7 +28,12 @@ There are some internal variables. All of them start by `$$`.
 Global variables are defined in `prefs.sqlite` > `workflow_globals` and they are read only during a worflow run.
 
 ### Router
-route a flow execution
+This a fork for flow execution. A router task can have multiply conditions defines multiply way to flow continue. Each condition should be a valid SQL query and returns `true` or `false`. Below a valid example
+Name | Condition
+------------ | -------------
+Load OK | '$$NODE6.STATUS' = 'DONE' and json_extract('$$NODE6.DATA','$.error') is null
+Load Fail | '$$NODE6.STATUS' = 'FAIL'
+Anyway | 1
 
 ### Sub(flow)
 Runs another workflow. Arguments should be set as a valid SQL query (`select` can be omitted) e.g. `'2020-10-01', 'Bill', 123`.<br>
