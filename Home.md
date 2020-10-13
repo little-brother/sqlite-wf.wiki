@@ -41,6 +41,8 @@ This a fork for flow execution. A router task can have multiply conditions defin
 **Example**
 Name | Condition
 ------------ | -------------
+Loop OK | $LOOPER > 3
+Loop Next | $LOOPER <= 3
 Load OK | '$$NODE6.STATUS' = 'DONE' and json_extract('$$NODE6.DATA','$.error') is null
 Load Fail | '$$NODE6.STATUS' = 'FAIL'
 Anyway | 1
