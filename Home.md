@@ -1,18 +1,18 @@
 # Basic
 SQLite Workflow Manager is a small sql-ish [ETL tool](https://en.wikipedia.org/wiki/Extract,_transform,_load) to run parametrized queries.<br><br>
-Typical usage
+Typical possible usage
 1. Load csv files from folder (or anything else) to SQLite database
 2. Make some sql transformations e.g. join, filter or pivot 
 3. Export result to Access.<br>
 
-Workflow is a sequence of task to do. Each task one of 4 types: SQL, Var, Router and Sub(flow). Links defines how a flow will be executing and don't have any implicit data.<br>
+A workflow is a sequence of tasks to do. Each task is one of: `SQL`, `Var`, `Router` and `Sub`(flow). Links defines how a flow will be executing and don't have any implicit data.<br>
 On start Workflow manager collects tasks without input links, then executes them one by one, moves by links and adds tasks to the collection.
 Further gets any task from the collection (tasks with fewer input links has a higher priority), executes him and adds linked task to the collection. If there is no more task to execute then workflow is stopped. Due to this mechanism Workflow Manager allows to make cyclic graph (e.g. for a looping) unlike other tools.
 
 # Tasks
 
 ### SQL
-The king of tasks. This task allows to run sql queries, execute external commands, export/import data via ODBC and make a data transformation. You can perform multiply queries at once dividing statement by semicolon e.g `drop table if exists t;select odbc_read('DSN=CSV', 'select * from animals.csv', 'animals')`. All operations available throught SQLite extensions (see below).  
+The king of tasks. This task allows to run SQL queries, execute external commands, export/import data via ODBC and make a data transformation. You can perform multiply queries at once dividing statement by semicolon e.g `drop table if exists t;select odbc_read('DSN=CSV', 'select * from animals.csv', 'animals')`. All operations available throught SQLite extensions (see below).  
 
 ### Var
 Set or update local worflow variables. Variable values are substituted in SQL statement before execution. If value is `NULL` then empty row takes a place. To avoid unpredictable behaviour, use `$`-prefix (uppercase applied automatically), e.g. `$IS_DONE`, `$DSN_XLS`.<br>
