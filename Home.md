@@ -1,23 +1,43 @@
+# Basic
 SQLite Workflow Manager is a small sql-ish [ETL tool](https://en.wikipedia.org/wiki/Extract,_transform,_load) to run parametrized queries.<br><br>
 Typical usage
 1. Load csv files from folder (or anything else) to SQLite database
 2. Make some sql transformations e.g. join, filter or pivot 
 3. Export result to Access.<br>
 
-## Basic
-To start create workflow. Workflow is a sequence of task to do. Then add tasks.<br>
-There are only 4 types of task.
-* SQL - king of tasks: run sql queries, execute external commands, export/import data via ODBC, etc
-* VAR: set/update local worflow variables
-* ROUTER: route a flow execution
-* SUB: run another workflow
+Workflow is a sequence of task to do. Each task one of 4 types: SQL, Var, Router and Sub(flow). Links defines how a flow will be executing and don't have any implicit data.<br>
+On start Workflow manager collects tasks without input links, then executes them one by one, moves by links and adds tasks to the collection.
+Further gets any task from the collection (tasks with fewer input links has a higher priority), executes him and adds linked task to the collection. If there is no more task to execute then workflow is stopped. Due to this mechanism Workflow Manager allows to make cyclic graph (e.g. for a looping) unlike other tools.
 
-Links defines how a flow will be executing. Unlike other tools Workflow Manager allows to make cyclic graph.<br>
-On start the app collect tasks without input links, then execute them one by one, move by links and add tasks to the collection.
-Further get any task from the collection (tasks with fewer input links has a higher priority), execute him and add linked task to the collection. If there is no more task to execute then workflow stopped.
+# Tasks
 
-## Extensions
-Workflow manager uses SQLite extensions to enhance functionality. There are four extensions to implement basic functionality.
+### SQL
+The king of tasks. This task allows to run sql queries, execute external commands, export/import data via ODBC and make a data transformation. You can perform multiply queries at once dividing statement by semicolon e.g `drop table if exists t;select odbc_read('DSN=CSV', 'select * from animals.csv', 'animals')`. All operations available throught SQLite extensions (see below).  
+
+### Var
+Set or update local worflow variables. Variable values are substituted in SQL statement before execution. If value is `NULL` then empty row takes a place. To avoid unpredictable behaviour, use `$`-prefix (uppercase applied automatically), e.g. `$IS_DONE`, `$DSN_XLS`.<br>
+The value or expression of variable should be a valid SQL query (`select` can be omitted). If the query returns multiply rows then dotted variable will be defined. For example, The variable `$ABC` and its expression `select 123 a, 'Steve' person` defines two variables `$ABC.A`(123) and `$ABC.PERSON`(Steve).<br>
+> Don't forget to use quotes for string values e.g. `'2020-11-02'`.
+
+There are some internal variables. All of them start by `$$`.
+* `$$SID` - Session id. Can be used to create unique tablenames.
+* `$$NODE6.STATUS` - Executed earlier task status with `id = 6`: `DONE` or `FAIL`. Used in `Router`-task.
+* `$$NODE6.DATA` - If `SQL`-task returns rows then it will be the first column of the first row. For `If`-task it's a array with condition results e.g. `[0, 1, 0]`.
+* `$$ARG1`, `$$ARG2`, ... - arguments passed on a workflow start.
+
+Global variables are defined in `prefs.sqlite` > `workflow_globals` and they are read only during a worflow run.
+
+### Router
+route a flow execution
+
+### Sub(flow)
+Runs another workflow. Arguments should be set as a valid SQL query (`select` can be omitted) e.g. `'2020-10-01', 'Bill', 123`.<br>
+Passed arguments will be available in the subflow as `$$ARG1`, `$$ARG2`, ...<br>
+If the query returns multiply rows then subflow will be executed for each result row. It's a simplest way to make a loop.
+
+# Extensions
+Workflow manager uses SQLite extensions. There are four extensions to implement basic ETL-functionality.
+
 ### ODBC
 This extension uses to export/import any external data.<br>
 
@@ -66,11 +86,12 @@ Some snippets<br>
 `select exec('powershell Get-ChildItem -Path D:/dir -Name', 32000) -- Get a file list`<br>
 `select exec('powershell -nologo "Get-Content D:/1.txt"') -- Read a file`<br>
 `select exec('powershell New-Item D:/file.txt -ItemType File', 0) -- Make a file`<br>
-`select exec('powershell While (!(Test-Path D:\file.txt -ErrorAction SilentlyContinue)){}') -- Wait for a file`
+`select exec('powershell While (!(Test-Path D:/file.txt -ErrorAction SilentlyContinue)){}') -- Wait for a file`
 
-## Command line support
+# Command line support
 ```
 sqlite-wf <workflow-name> <database-path> <arg1> <arg2> ...
 ```
 `Workflow-name` and `database-path` are mandatory arguments.<br>
 Use quotes to pass arguments with spaces e.g. `"2020-03-12 11:00"`.
+Passed `arg1`, `arg2`, ... will be available as `$$ARG1`, `$$ARG2`, ...
