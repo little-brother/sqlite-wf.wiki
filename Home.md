@@ -17,7 +17,7 @@ The king of tasks. This task allows to run SQL queries, execute external command
 ### Var
 Set or update local worflow variables. Variable values are substituted in SQL statement before execution. If value is `NULL` then empty row takes a place. To avoid unpredictable behaviour, use `$`-prefix (uppercase applied automatically), e.g. `$IS_DONE`, `$DSN_XLS`.<br>
 The value or expression of variable should be a valid SQL query (`select` can be omitted). If the query returns multiply rows then dotted variable will be defined. For example, The variable `$ABC` and its expression `select 123 a, 'Steve' person` defines two variables `$ABC.A`(123) and `$ABC.PERSON`(Steve).<br>
-> Don't forget to use quotes for string values e.g. `'2020-11-02'`.
+> Don't forget to use quotes for string values e.g. `'2020-11-02'`.<br>
 
 There are some internal variables. All of them start by `$$`.
 * `$$SID` - Session id. Can be used to create unique tablenames.
@@ -25,10 +25,20 @@ There are some internal variables. All of them start by `$$`.
 * `$$NODE6.DATA` - If `SQL`-task returns rows then it will be the first column of the first row. For `If`-task it's a array with condition results e.g. `[0, 1, 0]`.
 * `$$ARG1`, `$$ARG2`, ... - arguments passed on a workflow start.
 
-Global variables are defined in `prefs.sqlite` > `workflow_globals` and they are read only during a worflow run.
+Global variables are defined in `prefs.sqlite` > `workflow_globals` and they are read only during a worflow run.<br>
+
+**Example**
+Name | Value or condition
+------------ | -------------
+$LOOPER | $LOOPER + 1
+$TBLNAME | '$$NODE6.DATA' || '_' || $$SID
+$PERSON | select name, birthdate from persons where id = $$ARG1
+$START_DATE | '$$ARG1'
 
 ### Router
-This a fork for flow execution. A router task can have multiply conditions defines multiply way to flow continue. Each condition should be a valid SQL query and returns `true` or `false`. Below a valid example
+This a fork for flow execution. A router task can have multiply conditions defines multiply way to flow continue. Each condition should be a valid SQL query and returns `true` or `false`.<br>
+
+**Example**
 Name | Condition
 ------------ | -------------
 Load OK | '$$NODE6.STATUS' = 'DONE' and json_extract('$$NODE6.DATA','$.error') is null
