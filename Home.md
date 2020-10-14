@@ -58,6 +58,14 @@ If the query returns multiply rows then subflow will be executed for each result
 Executes a shell command. Could be used to import/export data or send notification to email.<br>
 The output of command stored to `$$NODE<id>.DATA` variable.
 
+**PowerShell snippets**
+Task | Command
+------------ | -------------
+Read a file list | `Get-ChildItem -Path D:/dir -Name`
+Read a file | `Get-Content D:/data.json -Encoding UTF8`
+Make a file | `New-Item D:/file.txt -ItemType File`
+Wait for a file | `While (!(Test-Path D:/flag.txt -ErrorAction SilentlyContinue)){}`
+
 # Extensions
 Workflow manager uses SQLite extensions. There are four extensions to implement basic ETL-functionality.
 
@@ -81,7 +89,7 @@ Remarks
 * A result of a function is a json: `{"result": "ok", ...}` on done and `{"error": "<msg>"}` on error.
 * Use 32bit ODBC manager: C:\Windows\SysWOW64\odbcad32.exe
 
-**Examples of DSN strings** [more](https://www.connectionstrings.com/)
+**Examples of DSN strings** ([more](https://www.connectionstrings.com/))
 Driver | String
 ------------ | -------------
 Txt, csv | `Driver={Microsoft Text Driver (*.txt; *.csv)};Dbq=c:/data/;Extensions=asc,csv,tab,txt;`
@@ -128,12 +136,6 @@ Executes shell command and returns console output as result.<br>
 If maxOutputLength less 1 then returns NULL.<br>
 `select exec('powershell -nologo "Get-Content C:/data.txt"')`<br>
 `select * from exec('powershell -nologo "Get-Content C:/data.txt -Encoding UTF8"')`<br> 
-
-Some snippets<br>
-`select exec('powershell Get-ChildItem -Path D:/dir -Name', 32000) -- Get a file list`<br>
-`select exec('powershell -nologo "Get-Content D:/1.txt"') -- Read a file`<br>
-`select exec('powershell New-Item D:/file.txt -ItemType File', 0) -- Make a file`<br>
-`select exec('powershell While (!(Test-Path D:/file.txt -ErrorAction SilentlyContinue)){}') -- Wait for a file`
 
 # Command line support
 ```
