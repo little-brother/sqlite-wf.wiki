@@ -5,7 +5,7 @@ Typical possible usage
 2. Make some sql transformations e.g. join, filter or pivot 
 3. Export result to Access.<br>
 
-A workflow is a sequence of tasks to do. Each task is one of: `SQL`, `Var`, `Router` and `Sub`(flow). Links defines how a flow will be executing and don't have any implicit data.<br>
+A workflow is a sequence of tasks to do. Each task is one of: `SQL`, `Var`, `Router`, `Sub`(flow) and `Command`. Links defines how a flow will be executing and don't have any implicit data.<br>
 On start Workflow manager collects tasks without input links, then executes them one by one, moves by links and adds tasks to the collection.
 Further gets any task from the collection (tasks with fewer input links has a higher priority), executes him and adds linked task to the collection. If there is no more task to execute then workflow is stopped. Due to this mechanism Workflow Manager allows to make cyclic graph (e.g. for a looping) unlike other tools.<br>
 
@@ -13,10 +13,10 @@ A workflow requires SQLite database as a context to perform SQL queries. This da
 
 # Tasks
 
-### SQL
-The king of tasks. This task allows to run SQL queries, execute external commands, export/import data via ODBC and make a data transformation. You can perform multiply queries at once dividing statement by semicolon e.g `drop table if exists t;select odbc_read('DSN=CSV', 'select * from animals.csv', 'animals')`. All operations available throught SQLite extensions (see below).  
+### SQL task
+This task allows to run SQL queries, export/import data via ODBC and make a data transformation. You can perform multiply queries at once dividing statement by semicolon e.g `drop table if exists t;select odbc_read('DSN=CSV', 'select * from animals.csv', 'animals')`. All operations available throught SQLite extensions (see below).  
 
-### Var
+### Var task
 Set or update local worflow variables. Variable values are substituted in SQL statement before execution. If value is `NULL` then empty row takes a place. To avoid unpredictable behaviour, use `$`-prefix (uppercase applied automatically), e.g. `$IS_DONE`, `$DSN_XLS`.<br>
 The value or expression of variable should be a valid SQL query (`select` can be omitted). If the query returns multiply rows then dotted variable will be defined. For example, The variable `$ABC` and its expression `select 123 a, 'Steve' person` defines two variables `$ABC.A`(123) and `$ABC.PERSON`(Steve).<br>
 > Don't forget to use quotes for string values e.g. `'2020-11-02'`.<br>
@@ -37,7 +37,7 @@ $TBLNAME | '$$NODE6.DATA' || '_' || $$SID
 $PERSON | select name, birthdate from persons where id = $$ARG1
 $START_DATE | '$$ARG1'
 
-### Router
+### Router task
 This a fork for flow execution. A router task can have multiply conditions defines multiply way to flow continue. Each condition should be a valid SQL query and returns `true` or `false`.<br>
 
 **Example**
@@ -49,15 +49,19 @@ Load OK | '$$NODE6.STATUS' = 'DONE' and json_extract('$$NODE6.DATA','$.error') i
 Load Fail | '$$NODE6.STATUS' = 'FAIL'
 Anyway | 1
 
-### Sub(flow)
+### Sub(flow) task
 Runs another workflow. Arguments should be set as a valid SQL query (`select` can be omitted) e.g. `'2020-10-01', 'Bill', 123`.<br>
 Passed arguments will be available in the subflow as `$$ARG1`, `$$ARG2`, ...<br>
 If the query returns multiply rows then subflow will be executed for each result row. It's a simplest way to make a loop.
 
+### Command task
+Executes a shell command. Could be used to import/export data or send notification to email.<br>
+The output of command stored to `$$NODE<id>.DATA` variable.
+
 # Extensions
 Workflow manager uses SQLite extensions. There are four extensions to implement basic ETL-functionality.
 
-### ODBC
+### ODBC extension
 This extension uses to export/import any external data.<br>
 
 * **odbc_read(DSN, query, target)**<br>
@@ -74,18 +78,42 @@ This extension uses to export/import any external data.<br>
   `select odbc_query('DSN=Zoo.mdb', 'create table cats (id integer, name varchar2(50))')`
 
 Remarks
-* A result of command is a json: `{"result": "ok", ...}` on done and `{"error": "<msg>"}` on error.
+* A result of a function is a json: `{"result": "ok", ...}` on done and `{"error": "<msg>"}` on error.
 * Use 32bit ODBC manager: C:\Windows\SysWOW64\odbcad32.exe
+
+**Examples of DSN strings** [more](https://www.connectionstrings.com/)
+Driver | String
+------------ | -------------
+Txt, csv | `Driver={Microsoft Text Driver (*.txt; *.csv)};Dbq=c:/data/;Extensions=asc,csv,tab,txt;`
+Excel | `Driver={Microsoft Excel Driver (*.xls)};Dbq=C:/MyBook.xls;ReadOnly=0;`
+Access | `Driver={Microsoft Access Driver (*.mdb)};Dbq=C:/mydb.mdb;Uid=Admin;Pwd=;`
+PosgreSQL | `Driver={PostgreSQL};Server=192.168.0.100;Port=5432;Database=myDB;Uid=user1;Pwd=pass1;`
+MySQL | `Driver={MySQL ODBC 5.2 UNICODE Driver};Server=192.168.0.100;Database=myDB;User=user1;Password=pass1;Option=3;`
  
-### Pivot
-There is one function here. Later `unpivot` will be added.<br>
+### Transform extension
+Provides data transformation operations.<br>
 
-**pivot (query, colA, colB, pivotC, target)**<br>
-Calculate a pivot result and put it into a target table. If the target table doesn't exist, it'll be created.<br>
-`select pivot('select manager, product, qty from orders', 'manager', 'product', 'sum(qty)')`<br>
-`select pivot('select manager, strftime('01-%m-%Y', saledate) date, qty from orders', 'manager', 'date', 'max(qty)')`
+**pivot (query, target)**<br>
+Calculate a pivot table and put the result into a target table. If the target table doesn't exist, it'll be created.<br>
+First column is identical to first result column, values of second column used as result columns, values of third columns used as result values.
+`select pivot('select manager, product, qty from orders', 'mytable')`<br>
+`select pivot('select manager, strftime('01-%m-%Y', saledate) date, qty from orders', 'mytable')`
 
-### Assert
+**unpivot (query, target)**<br>
+Calculate a unpivot table and put the result into a target table. If the target table doesn't exist, it'll be created.<br>
+First column is identical to first result column, all next columns transform to values of `c1`-column, values of these columns put to `c2`-column.<br>
+`select unpivot('select manager, milk, eggs, bread from pivot_orders', 'mytable') --> manager, c1, c2`
+
+**jsontable(json, target)**<br>
+Transform json array to table. If the target table doesn't exist, it'll be created.<br>
+`select jsontable('[{"a": 10, "b": 20}, {"a": 100, "b": 200}]', 'mytable') --> create and fill "mytable" with "a" and "b" columns`<br>
+`select jsontable('[["10", "20"], ["100", "200"]]', 'mytable') --> create and fill "mytable" with "c1" and "c2" columns`
+
+**txttable(text, target)**<br>
+Split text by lines and put result to target table. If the target table doesn't exist, it'll be created.<br>
+`select txttable('line1\nline2\nline3', 'mytable') --> create "mytable" with "c1" column and 3 rows: "line1", "line2" and "line3"`
+
+### Assert extension
 The special extension to interrupt a flow executing.
 
 **ASSERT(condition, msg = NULL)**<br>
