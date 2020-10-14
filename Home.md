@@ -7,7 +7,9 @@ Typical possible usage
 
 A workflow is a sequence of tasks to do. Each task is one of: `SQL`, `Var`, `Router` and `Sub`(flow). Links defines how a flow will be executing and don't have any implicit data.<br>
 On start Workflow manager collects tasks without input links, then executes them one by one, moves by links and adds tasks to the collection.
-Further gets any task from the collection (tasks with fewer input links has a higher priority), executes him and adds linked task to the collection. If there is no more task to execute then workflow is stopped. Due to this mechanism Workflow Manager allows to make cyclic graph (e.g. for a looping) unlike other tools.
+Further gets any task from the collection (tasks with fewer input links has a higher priority), executes him and adds linked task to the collection. If there is no more task to execute then workflow is stopped. Due to this mechanism Workflow Manager allows to make cyclic graph (e.g. for a looping) unlike other tools.<br>
+
+A workflow requires SQLite database as a context to perform SQL queries. This database is selected on the workflow start. 
 
 # Tasks
 
