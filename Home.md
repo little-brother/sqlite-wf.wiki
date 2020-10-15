@@ -102,23 +102,23 @@ MySQL | `Driver={MySQL ODBC 5.2 UNICODE Driver};Server=192.168.0.100;Database=my
 Provides data transformation operations.<br>
 
 **pivot (query, target)**<br>
-Calculate a pivot table and put the result into a target table. If the target table doesn't exist, it'll be created.<br>
+Calculate a pivot table and put the result into a target table. If the target table exists then it will be recreated.<br>
 First column is identical to first result column, values of second column used as result columns, values of third columns used as result values.
 `select pivot('select manager, product, qty from orders', 'mytable')`<br>
 `select pivot('select manager, strftime('01-%m-%Y', saledate) date, qty from orders', 'mytable')`
 
 **unpivot (query, target)**<br>
-Calculate a unpivot table and put the result into a target table. If the target table doesn't exist, it'll be created.<br>
+Calculate a unpivot table and put the result into a target table. If the target table exists then it will be recreated.<br>
 First column is identical to first result column, all next columns transform to values of `c1`-column, values of these columns put to `c2`-column.<br>
 `select unpivot('select manager, milk, eggs, bread from pivot_orders', 'mytable') --> manager, c1, c2`
 
 **jsontable(json, target)**<br>
-Transform json array to table. If the target table doesn't exist, it'll be created.<br>
+Transform json array to table. If the target table exists then it will be recreated.<br>
 `select jsontable('[{"a": 10, "b": 20}, {"a": 100, "b": 200}]', 'mytable') --> create and fill "mytable" with "a" and "b" columns`<br>
 `select jsontable('[["10", "20"], ["100", "200"]]', 'mytable') --> create and fill "mytable" with "c1" and "c2" columns`
 
 **txttable(text, target)**<br>
-Split text by lines and put result to target table. If the target table doesn't exist, it'll be created.<br>
+Split text by lines and put result to target table. If the target table exists then it will be recreated.<br>
 `select txttable('line1\nline2\nline3', 'mytable') --> create "mytable" with "c1" column and 3 rows: "line1", "line2" and "line3"`
 
 ### Assert extension
