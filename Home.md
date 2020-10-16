@@ -122,10 +122,10 @@ This extension is used to run any external app and grab its output.<br>
  
 **exec(cmd, codepage = 'UTF16')**<br>
 Executes shell command and returns console output as result.<br>
-`Codepage` defines code page of command output and is a one of: `ANSI`, 'CP437', 'UTF7', 'UTF8', 'UTF16'.
-If `codepage` is -1 then returns NULL. If cmd starts from `powershell` and `codepage` is empty then `CP437` is used.<br>
+`Codepage` defines code page of command output and is a one of: `ANSI`, `CP437`, `UTF7`, `UTF8`, `UTF16`.
+If cmd starts from `powershell` and `codepage` is empty then `CP437` is used.<br>
 `select exec('powershell -nologo "Get-Content C:/data.txt"')`<br>
-`select * from exec('powershell -nologo "Get-Content C:/data.txt -Encoding UTF8"')`<br> 
+`select * from exec('powershell Get-Content C:/data.txt -Encoding UTF8', 'CP437')`<br> 
 
 **PowerShell snippets**
 Task | Command
