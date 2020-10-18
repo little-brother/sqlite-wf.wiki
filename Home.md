@@ -76,6 +76,7 @@ This extension uses to export/import any external data.<br>
 Remarks
 * A result of a function is a json: `{"result": "ok", ...}` on done and `{"error": "<msg>"}` on error.
 * Use 32bit ODBC manager `C:\Windows\SysWOW64\odbcad32.exe` to define a local DSN.
+* You should install appropriate ODBC driver to gain access to [MySQL](https://dev.mysql.com/downloads/connector/odbc/), [PosgreSQL](https://odbc.postgresql.org/), [Mongo](https://github.com/mongodb/mongo-odbc-driver/releases), etc.
 
 **Examples of DSN strings** ([more](https://www.connectionstrings.com/))
 Driver | String
@@ -134,6 +135,7 @@ Read a file list | `Get-ChildItem -Path D:/dir -Name`
 Read a file | `Get-Content D:/data.json -Encoding UTF8`
 Make a file | `New-Item D:/file.txt -ItemType File`
 Wait for a file | `While (!(Test-Path D:/flag.txt -ErrorAction SilentlyContinue)){}`
+Get data by url | `Invoke-RestMethod -Uri https://some-url/api/` (In Win7 you should update PS to v3)
 
 # Command line support
 ```
