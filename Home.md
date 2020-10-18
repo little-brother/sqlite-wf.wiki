@@ -110,8 +110,8 @@ Transform json array to table. If the target table exists then it will be recrea
 Split text by lines and put result to target table. If the target table exists then it will be recreated.<br>
 `select txttable('line1'|| x'0d' || x'0a' || 'line2'|| x'0a' || 'line3', 'mytable') --> create "mytable" with "c1" column and 3 rows: "line1", "line2" and "line3"`
 
-### Assert extension
-The special extension to interrupt a flow executing.
+### Assert build-in extension
+The special extension to interrupt a flow executing or SQL task.
 
 **ASSERT(condition, msg = NULL)**<br>
 Throw error if the condition returns FALSE<br>
