@@ -60,27 +60,32 @@ Workflow manager uses SQLite extensions. There are four extensions to implement 
 ### ODBC extension
 This extension uses to export/import any external data.<br>
 
-* **odbc_read(DSN, query, target)**<br>
+* **odbc_read(connectionString, query, target)**<br>
   Read data via ODBC from external source and write it to SQLite table. If the target table doesn't exist, it'll be created.<br>
   Use `TABLES` as the query to obtain a table list.<br>
   `select odbc_read('Driver={Microsoft Text Driver (*.txt; *.csv)};Dbq=D:/csv/', 'select * from animals.csv', 'animals')`
 
-* **odbc_write(query, DSN, target)**<br>
+* **odbc_write(query, connectionString, target)**<br>
   Upload an query resultset from SQLite to external database. The target table must exists.<br>
   `select odbc_write('select * from animals where family = "Felidae"', 'DSN=Zoo.mdb', 'cats')`
 
-* **odbc_query(DSN, query)**<br>
+* **odbc_query(connectionString, query)**<br>
   Execute an query on external database e.g. to create or purge a target table.<br>
   `select odbc_query('DSN=Zoo', 'create table cats (id integer, name varchar2(50))')`
+
+* **odbc_dsn()**<br>
+  Returns local DSN list as json array: `{"result": ["MyData", "Csv", ...], ...}`<br>
+  `select odbc_dsn()`
 
 Remarks
 * A result of a function is a json: `{"result": "ok", ...}` on done and `{"error": "<msg>"}` on error.
 * Use 32bit ODBC manager `C:\Windows\SysWOW64\odbcad32.exe` to define a local DSN.
 * You should install appropriate ODBC driver to gain access to [MySQL](https://dev.mysql.com/downloads/connector/odbc/), [PosgreSQL](https://odbc.postgresql.org/), [Mongo](https://github.com/mongodb/mongo-odbc-driver/releases), etc.
 
-**Examples of DSN strings** ([more](https://www.connectionstrings.com/))
+**Examples of connection strings** ([more](https://www.connectionstrings.com/))
 Driver | String
 ------------ | -------------
+Txt, csv | `DSN=MyCSV`
 Txt, csv | `Driver={Microsoft Text Driver (*.txt; *.csv)};Dbq=c:/data/;Extensions=asc,csv,tab,txt;`
 Excel | `Driver={Microsoft Excel Driver (*.xls)};Dbq=C:/MyBook.xls;ReadOnly=0;`
 Access | `Driver={Microsoft Access Driver (*.mdb)};Dbq=C:/mydb.mdb;Uid=Admin;Pwd=;`
